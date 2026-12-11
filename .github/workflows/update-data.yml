@@ -1,0 +1,34 @@
+name: Verileri guncelle
+
+on:
+  schedule:
+    - cron: "17 */3 * * *"   # 3 saatte bir
+  workflow_dispatch:         # Actions sekmesinden elle de çalıştırılabilir
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install cryptography
+      - name: YouTube verilerini cek
+        env:
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          REFRESH_TOKEN_1: ${{ secrets.REFRESH_TOKEN_1 }}
+          REFRESH_TOKEN_2: ${{ secrets.REFRESH_TOKEN_2 }}
+          PANEL_PASSWORD: ${{ secrets.PANEL_PASSWORD }}
+        run: python scripts/fetch.py
+      - name: Kaydet
+        run: |
+          git config user.name "yt-panel-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add docs/data.enc.json
+          git diff --cached --quiet || git commit -m "veri guncellendi"
+          git push

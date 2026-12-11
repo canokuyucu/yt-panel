@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#121212">
+<title>Kanal Paneli</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#121212; --surface-1:#1c1c1c; --surface-2:#262626; --line:#333;
+  --text-primary:#efefef; --text-secondary:#9c9c9c; --grid:#2c2c2c;
+  --series-1:#338ced; --series-2:#e76624;
+  --good:#0aac23; --critical:#eb6263;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text-primary);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1100px;margin:0 auto;padding:16px 14px 60px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+header h1{font-size:19px;margin:0;flex:1}
+.muted{color:var(--text-secondary);font-size:12.5px}
+button,.seg button{font:inherit;color:inherit}
+.btn{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:7px 12px;cursor:pointer}
+.seg{display:inline-flex;background:var(--surface-1);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.seg button{background:none;border:0;border-radius:7px;padding:6px 11px;cursor:pointer;color:var(--text-secondary)}
+.seg button.on{background:var(--surface-2);color:var(--text-primary)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.card{background:var(--surface-1);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h2{font-size:14px;margin:0 0 10px;font-weight:600}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.chhead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.chhead img,.chhead .ph{width:38px;height:38px;border-radius:50%;background:var(--surface-2);object-fit:cover}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpi{background:var(--surface-2);border-radius:10px;padding:9px 10px}
+.kpi .v{font-size:19px;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+.kpi .l{font-size:11.5px;color:var(--text-secondary)}
+.kpi .d{font-size:11.5px;font-variant-numeric:tabular-nums}
+.up{color:var(--good)} .down{color:var(--critical)}
+.legend{display:flex;gap:14px;font-size:12.5px;color:var(--text-secondary);margin:-4px 0 6px}
+.chart{position:relative}
+.chart{min-height:150px}.chart svg{display:block;overflow:visible;touch-action:pan-y}
+.tip{position:absolute;pointer-events:none;background:#000d;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;white-space:nowrap;opacity:0;transition:opacity .1s;z-index:5}
+.tip b{font-variant-numeric:tabular-nums}
+.list{display:flex;flex-direction:column;gap:8px}
+.vid{display:flex;gap:10px;align-items:center;text-decoration:none;color:inherit}
+.vid .th{width:64px;height:36px;border-radius:6px;background:var(--surface-2);flex:none;object-fit:cover}
+.vid .t{font-size:13.5px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.vid .s{font-size:11.5px;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+.vid .n{margin-left:auto;font-weight:600;font-variant-numeric:tabular-nums;font-size:13.5px;padding-left:8px}
+.hb{display:grid;grid-template-columns:110px 1fr 54px;gap:8px;align-items:center;font-size:12.5px;margin:5px 0}
+.hb .track{height:10px}
+.hb .fill{height:10px;border-radius:0 4px 4px 0}
+.hb .num{text-align:right;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+.warn{font-size:12px;color:var(--text-secondary);border-left:3px solid var(--line);padding-left:8px;margin-top:6px}
+#login{max-width:340px;margin:18vh auto 0;text-align:center}
+#login input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--surface-1);color:var(--text-primary);font:inherit;margin:14px 0 8px}
+#login label{font-size:13px;color:var(--text-secondary)}
+.err{color:var(--critical);font-size:13px;min-height:18px}
+.tabs{margin-bottom:12px}
+.hidden{display:none!important}
+table.tbl{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{padding:4px 6px;text-align:right;border-bottom:1px solid var(--grid)}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+details summary{cursor:pointer;color:var(--text-secondary);font-size:12.5px;margin-top:8px}
+</style>
+</head>
+<body>
+<div id="login">
+  <h1 style="font-size:22px;margin:0">Kanal Paneli</h1>
+  <div class="muted">Uyku Arşivi · Kıssa Vakti</div>
+  <form id="lf">
+    <input id="pw" type="password" placeholder="Şifre" autocomplete="current-password" autofocus>
+    <div><label><input id="rem" type="checkbox" checked style="width:auto;margin:0 6px 0 0">Bu cihazda hatırla</label></div>
+    <div class="err" id="err"></div>
+    <button class="btn" style="width:100%;padding:11px">Aç</button>
+  </form>
+</div>
+
+<div class="wrap hidden" id="app">
+  <header>
+    <h1>Kanal Paneli</h1>
+    <span class="muted" id="upd"></span>
+    <button class="btn" id="out" title="Çıkış">⎋</button>
+  </header>
+  <div class="bar">
+    <div class="seg tabs" id="tabs"></div>
+    <div class="seg" id="range">
+      <button data-d="7">7 gün</button><button data-d="28" class="on">28 gün</button><button data-d="90">90 gün</button>
+    </div>
+  </div>
+  <div id="view"></div>
+  <p class="muted">YouTube Analytics verileri 2–3 gün geriden gelir; abone ve toplam izlenme sayıları anlıktır. Panel 3 saatte bir güncellenir.</p>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const COLORS = ['var(--series-1)','var(--series-2)','#0aac23'];
+const KEY = 'ytpanel_pw';
+let DATA = null, RANGE = 28, TAB = 'all';
+
+// ---------- şifre çözme (fetch.py ile aynı: PBKDF2-SHA256 + AES-256-GCM)
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function decrypt(blob, pw){
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({name:'PBKDF2', salt:b64(blob.salt), iterations:blob.iter, hash:'SHA-256'},
+    base, {name:'AES-GCM', length:256}, false, ['decrypt']);
+  const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:b64(blob.iv)}, key, b64(blob.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+async function load(pw){
+  const r = await fetch('data.enc.json?t=' + Date.now(), {cache:'no-store'});
+  if(!r.ok) throw new Error('Veri dosyası bulunamadı (' + r.status + ')');
+  const blob = await r.json();
+  try { return await decrypt(blob, pw); } catch(e){ throw new Error('Şifre yanlış'); }
+}
+
+// ---------- biçimlendirme
+const nf = new Intl.NumberFormat('tr-TR');
+const fmt = n => n == null ? '–' : Math.abs(n) >= 1e6 ? (n/1e6).toFixed(1).replace('.',',') + ' Mn' : Math.abs(n) >= 1e4 ? (n/1e3).toFixed(1).replace('.',',') + ' B' : nf.format(Math.round(n));
+const money = n => n == null ? '–' : '$' + n.toFixed(2).replace('.',',');
+const dlabel = d => { const [y,m,g] = d.split('-'); return +g + ' ' + ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'][m-1]; };
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const TRAFFIC = {SHORTS:'Shorts akışı',YT_SEARCH:'YouTube arama',SUBSCRIBER:'Aboneler',BROWSE:'Ana sayfa / göz at',EXT_URL:'Harici siteler',RELATED_VIDEO:'Önerilen videolar',PLAYLIST:'Oynatma listeleri',NOTIFICATION:'Bildirimler',YT_CHANNEL:'Kanal sayfası',YT_OTHER_PAGE:'Diğer YouTube',NO_LINK_OTHER:'Doğrudan / bilinmeyen',END_SCREEN:'Bitiş ekranı',HASHTAGS:'Hashtag',SOUND_PAGE:'Ses sayfası',ADVERTISING:'Reklam',CAMPAIGN_CARD:'Kampanya',ANNOTATION:'Ek açıklama',VIDEO_REMIXES:'Remiks',LIVE_REDIRECT:'Canlı yönlendirme',PRODUCT_PAGE:'Ürün sayfası',SHORTS_CONTENT_LINKS:'Shorts bağlantıları',IMMERSIVE_LIVE:'Canlı'};
+const COUNTRY = new Intl.DisplayNames(['tr'], {type:'region'});
+
+// ---------- dönem hesapları
+function slice(ch, days, offset=0){
+  const d = ch.daily || []; const end = d.length - offset;
+  return d.slice(Math.max(0, end - days), Math.max(0, end));
+}
+function sum(rows, k){ let s = 0, any = false; for(const r of rows){ if(r[k] != null){ s += r[k]; any = true; } } return any ? s : null; }
+function stats(ch, days){
+  const cur = slice(ch, days), prev = slice(ch, days, days);
+  const pick = rows => ({
+    views: sum(rows,'views'), hours: (sum(rows,'estimatedMinutesWatched')||0)/60,
+    net: (sum(rows,'subscribersGained')||0) - (sum(rows,'subscribersLost')||0),
+    rev: sum(rows,'estimatedRevenue'), likes: sum(rows,'likes'),
+    avd: rows.length ? rows.reduce((a,r)=>a+(r.averageViewDuration||0),0)/rows.length : 0,
+  });
+  return {cur: pick(cur), prev: prev.length >= days ? pick(prev) : null};
+}
+function delta(c, p){
+  if(p == null || c == null || !p) return '';
+  const x = (c - p) / Math.abs(p) * 100; const cls = x >= 0 ? 'up' : 'down';
+  return `<span class="d ${cls}">${x >= 0 ? '▲' : '▼'} %${Math.abs(x).toFixed(0)}</span>`;
+}
+
+// ---------- çizgi grafik (crosshair + tooltip)
+const CHARTS = {};
+function lineChart(series, opts={}){
+  const id = 'c' + Math.random().toString(36).slice(2,8);
+  CHARTS[id] = {series, opts};
+  return `<div class="chart" id="${id}"></div>`;
+}
+function drawCharts(){
+  for(const id in CHARTS){ const el = document.getElementById(id); if(!el){ delete CHARTS[id]; continue; } drawLine(el, CHARTS[id].series, CHARTS[id].opts); }
+}
+function drawLine(el, series, opts){
+  const W = Math.max(260, el.clientWidth), H = W < 500 ? 190 : 230, L = 46, R = 12, T = 10, B = 24;
+  const n = series[0].values.length; if(!n){ el.innerHTML = '<div class="muted">Veri yok</div>'; return; }
+  const fv = opts.fmt || fmt;
+  const max = Math.max(1e-9, ...series.flatMap(s => s.values.map(v => v ?? 0)));
+  const nice = (()=>{ const p = Math.pow(10, Math.floor(Math.log10(max))); for(const m of [1,2,2.5,5,10]) if(m*p >= max) return m*p; })();
+  const x = i => L + (n === 1 ? 0 : i * (W - L - R) / (n - 1));
+  const y = v => T + (H - T - B) * (1 - (v ?? 0) / nice);
+  let g = '';
+  for(let k = 0; k <= 4; k++){ const v = nice * k / 4, yy = y(v);
+    g += `<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="var(--grid)" stroke-width="1"/>`;
+    g += `<text x="${L-6}" y="${yy+4}" text-anchor="end" font-size="11" fill="var(--text-secondary)">${fv(v)}</text>`; }
+  const labels = series[0].labels, ticks = Math.max(2, Math.floor((W - L - R) / 70)), step = Math.ceil(n / ticks);
+  for(let i = 0; i < n; i += step) g += `<text x="${x(i)}" y="${H-6}" text-anchor="middle" font-size="11" fill="var(--text-secondary)">${dlabel(labels[i])}</text>`;
+  const paths = series.map(s => `<path d="${s.values.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1)).join('')}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`).join('');
+  el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opts.label||'')}">${g}${paths}
+    <line class="xh" y1="${T}" y2="${H-B}" stroke="var(--text-secondary)" stroke-width="1" opacity="0"/>
+    ${series.map((s,k)=>`<circle class="pt${k}" r="4" fill="${s.color}" stroke="var(--surface-1)" stroke-width="2" opacity="0"/>`).join('')}
+    <rect x="${L}" y="0" width="${W-L-R}" height="${H}" fill="transparent"/></svg><div class="tip"></div>`;
+  wireLine(el, series, {W,L,R,n,x,y,fmtv: fv});
+}
+function wireLine(el, series, m){
+  const svg = el.querySelector('svg'), tip = el.querySelector('.tip'), xh = el.querySelector('.xh');
+  const move = e => {
+    const r = svg.getBoundingClientRect(), px = ((e.touches ? e.touches[0].clientX : e.clientX) - r.left) * m.W / r.width;
+    const i = Math.max(0, Math.min(m.n - 1, Math.round((px - m.L) / ((m.W - m.L - m.R) / Math.max(1, m.n - 1)))));
+    xh.setAttribute('x1', m.x(i)); xh.setAttribute('x2', m.x(i)); xh.setAttribute('opacity', .5);
+    series.forEach((s,k) => { const c = el.querySelector('.pt'+k); c.setAttribute('cx', m.x(i)); c.setAttribute('cy', m.y(s.values[i])); c.setAttribute('opacity', 1); });
+    tip.innerHTML = `<div class="muted">${dlabel(series[0].labels[i])}</div>` + series.map(s => `<div><span class="dot" style="background:${s.color}"></span>${esc(s.name)}: <b>${m.fmtv(s.values[i])}</b></div>`).join('');
+    const tx = m.x(i) / m.W * r.width; tip.style.left = Math.min(r.width - tip.offsetWidth, Math.max(0, tx + 10)) + 'px'; tip.style.top = '4px'; tip.style.opacity = 1;
+  };
+  const leave = () => { tip.style.opacity = 0; xh.setAttribute('opacity', 0); el.querySelectorAll('circle').forEach(c => c.setAttribute('opacity', 0)); };
+  svg.addEventListener('pointermove', move); svg.addEventListener('touchmove', move, {passive:true});
+  svg.addEventListener('pointerleave', leave);
+}
+
+// ---------- yatay çubuklar
+function hbars(rows, color, labelFn){
+  const total = rows.reduce((a,r)=>a+r.views,0) || 1, max = Math.max(1, ...rows.map(r=>r.views));
+  return rows.slice(0,6).map(r => `<div class="hb" title="${esc(labelFn(r))}: ${nf.format(r.views)} izlenme"><span>${esc(labelFn(r))}</span>
+    <div class="track"><div class="fill" style="width:${(r.views/max*100).toFixed(1)}%;background:${color}"></div></div>
+    <span class="num">%${(r.views/total*100).toFixed(0)}</span></div>`).join('');
+}
+
+// ---------- görünümler
+function kpiBlock(ch, color){
+  const s = stats(ch, RANGE), c = s.cur, p = s.prev || {};
+  const k = (v, l, d) => `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div>${d||''}</div>`;
+  const info = ch.channel;
+  return `<div class="card">
+    <div class="chhead">${info.thumb ? `<img src="${esc(info.thumb)}" alt="">` : '<div class="ph"></div>'}
+      <div><div style="font-weight:650"><span class="dot" style="background:${color}"></span>${esc(info.title)}</div>
+      <div class="muted">${esc(info.handle)} · ${nf.format(info.videos)} video · toplam ${fmt(info.views)} izlenme</div></div></div>
+    <div class="kpis">
+      ${k(fmt(info.subscribers), 'Abone')}
+      ${k((c.net>=0?'+':'') + fmt(c.net), 'Net abone', delta(c.net, p.net))}
+      ${k(fmt(c.views), 'İzlenme', delta(c.views, p.views))}
+      ${k(fmt(c.hours), 'İzlenme saati', delta(c.hours, p.hours))}
+      ${k(Math.round(c.avd) + ' sn', 'Ort. izleme süresi')}
+      ${k(c.rev == null ? '<span class="muted" style="font-size:13px">Para kazanmıyor</span>' : money(c.rev), 'Tahmini gelir', delta(c.rev, p.rev))}
+    </div></div>`;
+}
+function seriesFor(chs, key, transform){
+  return chs.map((ch,i) => { const rows = slice(ch, RANGE);
+    return {name: ch.channel.title, color: COLORS[DATA.channels.indexOf(ch)], labels: rows.map(r=>r.day),
+            values: rows.map(r => transform ? transform(r) : r[key])}; });
+}
+function legend(chs){ return chs.length < 2 ? '' : `<div class="legend">${chs.map(ch=>`<span><span class="dot" style="background:${COLORS[DATA.channels.indexOf(ch)]}"></span>${esc(ch.channel.title)}</span>`).join('')}</div>`; }
+function dataTable(chs){
+  const rows = slice(chs[0], RANGE).map(r=>r.day).reverse();
+  const byDay = chs.map(ch => Object.fromEntries((ch.daily||[]).map(r=>[r.day,r])));
+  return `<details><summary>Tablo olarak gör</summary><div style="overflow:auto;max-height:300px"><table class="tbl"><tr><th>Gün</th>${chs.map(ch=>`<th>${esc(ch.channel.title)} izl.</th><th>net abone</th>`).join('')}</tr>
+    ${rows.map(d=>`<tr><td>${dlabel(d)}</td>${byDay.map(b=>{const r=b[d]||{};return `<td>${nf.format(r.views||0)}</td><td>${(r.subscribersGained||0)-(r.subscribersLost||0)}</td>`}).join('')}</tr>`).join('')}</table></div></details>`;
+}
+function vidRow(v, metric){
+  const url = 'https://youtu.be/' + encodeURIComponent(v.video || v.id);
+  return `<a class="vid" href="${url}" target="_blank" rel="noopener">${v.thumb ? `<img class="th" src="${esc(v.thumb)}" alt="" loading="lazy">` : '<div class="th"></div>'}
+    <div><div class="t">${esc(v.title)}</div><div class="s">${metric.sub}</div></div><div class="n">${metric.main}</div></a>`;
+}
+
+function render(){
+  const chs = DATA.channels.filter(c => c.channel);
+  const errs = DATA.channels.filter(c => c.error);
+  const sel = TAB === 'all' ? chs : [chs[+TAB]];
+  let h = errs.map(e => `<div class="card warn">⚠ ${esc(e.key)} çekilemedi: ${esc(e.error).slice(0,200)}</div>`).join('');
+  h += `<div class="${sel.length > 1 ? 'grid2' : ''}">${sel.map(ch => kpiBlock(ch, COLORS[DATA.channels.indexOf(ch)])).join('')}</div>`;
+  h += `<div class="card"><h2>Günlük izlenme</h2>${legend(sel)}${lineChart(seriesFor(sel,'views'), {label:'Günlük izlenme'})}${dataTable(sel)}</div>`;
+  h += `<div class="grid2"><div class="card"><h2>Günlük net abone</h2>${legend(sel)}${lineChart(seriesFor(sel,null,r=>(r.subscribersGained||0)-(r.subscribersLost||0)), {label:'Net abone'})}</div>
+        <div class="card"><h2>İzlenme süresi (saat)</h2>${legend(sel)}${lineChart(seriesFor(sel,null,r=>(r.estimatedMinutesWatched||0)/60), {label:'İzlenme saati', fmt:v=>(v||0).toFixed(1).replace('.',',')})}</div></div>`;
+  const rev = sel.filter(ch => (ch.daily||[]).some(r => r.estimatedRevenue != null));
+  if(rev.length) h += `<div class="card"><h2>Tahmini gelir (USD)</h2>${legend(rev)}${lineChart(seriesFor(rev,'estimatedRevenue'), {label:'Gelir', fmt:money})}</div>`;
+  for(const ch of sel){
+    const col = COLORS[DATA.channels.indexOf(ch)];
+    h += `<h2 style="font-size:15px;margin:22px 2px 10px"><span class="dot" style="background:${col}"></span>${esc(ch.channel.title)}</h2>
+      <div class="grid2">
+      <div class="card"><h2>Son 28 günün en iyileri</h2><div class="list">${(ch.top||[]).slice(0, TAB==='all'?5:10).map(v=>vidRow(v,{main:fmt(v.views), sub:`%${(v.averageViewPercentage||0).toFixed(0)} izlenme oranı · +${v.subscribersGained||0} abone`})).join('') || '<div class="muted">Veri yok</div>'}</div></div>
+      <div class="card"><h2>Son yüklenenler</h2><div class="list">${(ch.recent||[]).map(v=>vidRow(v,{main:fmt(v.views), sub:`${esc(v.published)} · ${v.likes} beğeni · ${v.comments} yorum`})).join('') || '<div class="muted">Veri yok</div>'}</div></div>
+      <div class="card"><h2>Trafik kaynakları (28 gün)</h2>${hbars(ch.traffic||[], col, r=>TRAFFIC[r.insightTrafficSourceType]||r.insightTrafficSourceType)}</div>
+      <div class="card"><h2>Ülkeler (28 gün)</h2>${hbars(ch.countries||[], col, r=>{try{return COUNTRY.of(r.country)}catch(e){return r.country}})}</div>
+      </div>${(ch.warnings||[]).filter(w=>!w.startsWith('gelir')).map(w=>`<div class="warn">${esc(w).slice(0,160)}</div>`).join('')}`;
+  }
+  $('#view').innerHTML = h;
+  drawCharts();
+}
+
+function start(data){
+  DATA = data;
+  $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
+  $('#upd').textContent = (data.demo ? 'DEMO · ' : '') + 'güncellendi ' + data.updated;
+  const chs = data.channels.filter(c => c.channel);
+  $('#tabs').innerHTML = `<button data-t="all" class="on">İkisi</button>` + chs.map((c,i)=>`<button data-t="${i}">${esc(c.channel.title)}</button>`).join('');
+  render();
+}
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; TAB = b.dataset.t; $('#tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on', x===b)); render(); });
+$('#range').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; RANGE = +b.dataset.d; $('#range').querySelectorAll('button').forEach(x=>x.classList.toggle('on', x===b)); render(); });
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(drawCharts, 150); });
+$('#out').onclick = () => { try{localStorage.removeItem(KEY)}catch(e){} location.reload(); };
+$('#lf').addEventListener('submit', async e => {
+  e.preventDefault(); $('#err').textContent = 'Açılıyor…';
+  try { const pw = $('#pw').value; const d = await load(pw);
+    if($('#rem').checked) try{localStorage.setItem(KEY, pw)}catch(e){}
+    $('#err').textContent = ''; start(d);
+  } catch(err){ $('#err').textContent = err.message; }
+});
+(async () => { let pw = null; try{ pw = localStorage.getItem(KEY) }catch(e){}
+  if(pw) try { start(await load(pw)); } catch(e){ try{localStorage.removeItem(KEY)}catch(_){} } })();
+</script>
+</body>
+</html>
